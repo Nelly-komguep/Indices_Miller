@@ -24,11 +24,16 @@ function gcd(a: number, b: number): number {
 }
 
 function simplifyIndices(h: number, k: number, l: number): string {
-  const divisor = gcd(gcd(h, k), l)
+  // Avoid division by zero and meaningless Miller indices
+  if (h === 0 && k === 0 && l === 0) return "0 0 0"
+
+  const divisor = gcd(gcd(h, k), l) || 1
   const sh = h / divisor
   const sk = k / divisor
   const sl = l / divisor
-  return `${sh}${sk}${sl}`
+
+  //Return a readable format
+  return `${sh} ${sk} ${sl}`
 }
 
 function getDirectionDescription(h: number, k: number, l: number): string {

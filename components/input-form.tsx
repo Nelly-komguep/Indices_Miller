@@ -9,14 +9,26 @@ import { Calculator, Download, Printer } from "lucide-react"
 import type { MillerIndices, CalculationType } from "@/lib/miller-calculations"
 
 interface InputFormProps {
-  onCalculate: (indices: MillerIndices, type: CalculationType) => void
+  onCalculate: (indices: MillerIndices, type: CalculationType, color?: string) => void
   initialIndices: MillerIndices
   initialType: CalculationType
   onExport?: (format: "json" | "csv") => void
   onPrint?: () => void
 }
 
-export function InputForm({ onCalculate, initialIndices, initialType, onExport, onPrint }: InputFormProps) {
+// Plane colors
+const PLANE_COLORS = [
+  "#ff5555", "#55aaff", "#55ff55", "#ffaa00", "#cc55ff", "#00ddcc", "#ff66aa", "#9999ff"
+]
+const getRandomColor = () => PLANE_COLORS[Math.floor(Math.random() * PLANE_COLORS.length)]
+
+export function InputForm({
+  onCalculate,
+  initialIndices,
+  initialType,
+  onExport,
+  onPrint,
+}: InputFormProps) {
   const [h, setH] = useState(initialIndices.h.toString())
   const [k, setK] = useState(initialIndices.k.toString())
   const [l, setL] = useState(initialIndices.l.toString())
@@ -24,11 +36,13 @@ export function InputForm({ onCalculate, initialIndices, initialType, onExport, 
 
   const handleCalculate = () => {
     const indices: MillerIndices = {
-      h: Number.parseInt(h) || 0,
-      k: Number.parseInt(k) || 0,
-      l: Number.parseInt(l) || 0,
+      h: Number(h) || 0,
+      k: Number(k) || 0,
+      l: Number(l) || 0,
     }
-    onCalculate(indices, calculationType)
+
+    const color = calculationType === "plane" ? getRandomColor() : undefined
+    onCalculate(indices, calculationType, color)
   }
 
   return (
@@ -39,6 +53,7 @@ export function InputForm({ onCalculate, initialIndices, initialType, onExport, 
           Saisie des Indices
         </CardTitle>
       </CardHeader>
+
       <CardContent className="space-y-6">
         <div className="grid grid-cols-3 gap-4">
           <div className="space-y-2">
@@ -83,6 +98,7 @@ export function InputForm({ onCalculate, initialIndices, initialType, onExport, 
             >
               Direction [hkl]
             </Button>
+
             <Button
               variant={calculationType === "plane" ? "default" : "outline"}
               onClick={() => setCalculationType("plane")}
@@ -98,10 +114,17 @@ export function InputForm({ onCalculate, initialIndices, initialType, onExport, 
             <Calculator className="h-4 w-4 mr-2" />
             Calculer
           </Button>
+
           <Button variant="outline" size="icon" onClick={onPrint} title="Imprimer">
             <Printer className="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="icon" onClick={() => onExport?.("json")} title="Exporter JSON">
+
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => onExport?.("json")}
+            title="Exporter JSON"
+          >
             <Download className="h-4 w-4" />
           </Button>
         </div>
